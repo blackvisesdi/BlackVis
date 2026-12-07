@@ -16,6 +16,44 @@
 
 .graph-area { position: absolute; inset: 0; overflow: hidden; }
 
+.graph-loading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  background: #000;
+  color: #ddd;
+  font-size: clamp(16px, 1.4vw, 22px);
+  text-align: center;
+}
+.graph-loading[hidden] { display: none; }
+.graph-loading.is-error :is(.blackvis-loader__video, .blackvis-loader__still) { display: none; }
+
+.blackvis-loader {
+  // Ajuste este valor para mudar apenas o tamanho do ícone.
+  --blackvis-loader-size: clamp(120px, 17vw, 200px);
+}
+.blackvis-loader__video,
+.blackvis-loader__still {
+  display: block;
+  width: var(--blackvis-loader-size);
+  height: var(--blackvis-loader-size);
+  object-fit: contain;
+}
+.blackvis-loader__still { display: none; }
+.blackvis-loader__text { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blackvis-loader__video { display: none; }
+  .blackvis-loader__still { display: block; }
+}
+
 .info-panel {
   position: absolute;
   right: 0;

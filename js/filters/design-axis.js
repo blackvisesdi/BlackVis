@@ -3,7 +3,13 @@
 function setupCategoryFilter() {
   document.querySelectorAll(".category-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      window.selectCategoryFilter(btn.dataset.value, true);
+      const category = btn.dataset.value;
+      const opening = window.currentCategory !== category;
+      if (opening) window.blackvisAnalytics?.trackFilter("eixo", category);
+      window.selectCategoryFilter(category, true);
+      if (opening && activeNode?.isCategory && activeNode.id === category) {
+        window.blackvisAnalytics?.trackContent(activeNode, "menu");
+      }
     });
   });
   if (DEBUG) console.log("Listener de categoria configurado.");

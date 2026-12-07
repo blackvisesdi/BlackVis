@@ -7,22 +7,25 @@ Para manutenção, atualização dos dados, acessos e publicação do site/API, 
 
 ## Requisitos
 
-- Node.js 22 ou superior
-- npm
+- Node.js 22 ou superior, com o npm incluído no instalador oficial. No Windows, reabra o terminal após a instalação e confira com `node -v` e `npm -v`. [Download do Node.js](https://nodejs.org/en/download/)
 
 ## Instalação
 
-Na pasta do projeto, execute:
+O `package.json` declara a versão mínima do Node.js e lista as dependências do projeto. O `package-lock.json` registra as versões exatas das dependências. Em um computador novo, instale o Node.js primeiro. Depois, abra o terminal na pasta do projeto e execute `npm ci`.
 
 ```powershell
-npm install
+npm ci
 ```
 
 ## Executar localmente
 
+Depois da instalação, `npm run dev` usa as dependências locais para iniciar o site, a API e o Sass. Execute `npm ci` de novo se o `package-lock.json` mudar.
+
 ```powershell
 npm run dev
 ```
+
+Se o PowerShell bloquear o `npm.ps1`, use `npm.cmd ci` e `npm.cmd run dev`.
 
 ## Organização do projeto
 

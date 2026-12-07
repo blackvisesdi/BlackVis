@@ -1,6 +1,6 @@
 // Mensagens de aviso, legendas e informações sobre os dados.
 
-function showToast(msg, tipo = "info", anchorEl = null, centered = false, onClose = null) {
+function showToast(msg, tipo = "info", anchorEl = null, centered = false, onClose = null, action = null) {
   let toast = document.getElementById("app-toast");
   if (!toast) {
     toast = document.createElement("div");
@@ -59,6 +59,23 @@ function showToast(msg, tipo = "info", anchorEl = null, centered = false, onClos
     });
     toast.appendChild(closeButton);
     toast._closeButton = closeButton;
+    if (action) {
+      const actionButton = document.createElement("button");
+      actionButton.type = "button";
+      actionButton.textContent = action.label;
+      if (action.analyticsControl) actionButton.dataset.analyticsClick = action.analyticsControl;
+      actionButton.style.cssText = `
+        padding: 9px 14px; border: 1px solid #ddd; border-radius: 8px;
+        background: #eee; color: #111; cursor: pointer; font: inherit;
+        pointer-events: auto;
+      `;
+      actionButton.addEventListener("click", () => {
+        toast.style.opacity = "0";
+        toast.style.pointerEvents = "none";
+        action.onClick();
+      });
+      toast.appendChild(actionButton);
+    }
     toast.style.width = "239px";
     toast.style.height = "162px";
     toast.style.minHeight = "162px";
@@ -181,7 +198,6 @@ function setupDataUpdatesPopup() {
   const updates = document.getElementById("nav-updates");
   const closeButton = document.getElementById("nav-updates-close");
   const minimizeButton = document.getElementById("nav-updates-minimize");
-  const dragHandle = document.getElementById("nav-updates-drag");
   if (infoButton && updates && closeButton) {
     const closeUpdates = (restoreFocus = false) => {
       updates.hidden = true;
@@ -206,7 +222,7 @@ function setupDataUpdatesPopup() {
     });
     let drag = null;
     const startDrag = (event) => {
-      if (event.button !== 0 || event.target.closest("button")) return;
+      if (event.button !== 0 || event.target.closest("button, a, input, select, textarea")) return;
       const rect = updates.getBoundingClientRect();
       const parentRect = updates.offsetParent.getBoundingClientRect();
       updates.style.position = "absolute";
@@ -224,13 +240,11 @@ function setupDataUpdatesPopup() {
       updates.style.left = `${left - parentRect.left}px`;
       updates.style.top = `${top - parentRect.top}px`;
     };
-    dragHandle?.addEventListener("pointerdown", startDrag);
-    dragHandle?.addEventListener("pointermove", moveDrag);
-    dragHandle?.addEventListener("pointerup", () => { drag = null; });
-    dragHandle?.addEventListener("pointercancel", () => { drag = null; });
-    updates.querySelector(".nav-updates-filtered")?.addEventListener("pointerdown", startDrag);
-    updates.querySelector(".nav-updates-filtered")?.addEventListener("pointermove", moveDrag);
-    updates.querySelector(".nav-updates-filtered")?.addEventListener("pointerup", () => { drag = null; });
+    updates.addEventListener("pointerdown", startDrag);
+    updates.addEventListener("pointermove", moveDrag);
+    updates.addEventListener("pointerup", () => { drag = null; });
+    updates.addEventListener("pointercancel", () => { drag = null; });
+    updates.addEventListener("lostpointercapture", () => { drag = null; });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !updates.hidden) {
         closeUpdates(true);

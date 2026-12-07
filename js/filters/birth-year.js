@@ -129,9 +129,13 @@ function initSlider(minYear, maxYear) {
 
   function dragendedSlider() {
     d3.select(this).classed("is-dragging", false);
+    if (this._rangeBeforeDrag !== `${window.currentMin}-${window.currentMax}`) {
+      window.blackvisAnalytics?.trackFilter("ano_nascimento", `${window.currentMin}-${window.currentMax}`);
+    }
   }
   function dragstarted() {
     d3.select(this).classed("is-dragging", true);
+    this._rangeBeforeDrag = `${window.currentMin}-${window.currentMax}`;
   }
 
   function draggedMin(event) {
@@ -223,6 +227,9 @@ function setupYearPeriodControls() {
       closeCardForFilterChange();
       const period = button.dataset.period;
       window.currentPeriod = period === "Todos" ? "all" : period;
+      if (window.currentPeriod !== "all" && window.currentPeriod !== previousPeriod) {
+        window.blackvisAnalytics?.trackFilter("data_nascimento", window.currentPeriod);
+      }
       window._lastFilterAction = window.currentPeriod === "all" ? null : () => {
         closeCardForFilterChange();
         window.currentPeriod = previousPeriod;

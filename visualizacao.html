@@ -6,13 +6,13 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://d3js.org https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http://127.0.0.1:* http://localhost:*; font-src 'self' data:; connect-src 'self' https://blackvis-api.onrender.com https://www.google-analytics.com https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com http://127.0.0.1:* http://localhost:*; frame-src https://drive.google.com https://www.youtube-nocookie.com; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://d3js.org https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http://127.0.0.1:* http://localhost:*; font-src 'self' data:; connect-src 'self' https://blackvis-api.onrender.com https://api.emailjs.com https://www.google-analytics.com https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com http://127.0.0.1:* http://localhost:*; frame-src https://drive.google.com https://www.youtube-nocookie.com; form-action 'self'">
     <title>BlackVis</title>
 
-    <link rel="stylesheet" href="./styles/css/style.css?v=131">
+    <link rel="stylesheet" href="./styles/css/style.css?v=137">
     <link rel="icon" type="image/png">
-    <script src="js/config.js?v=11"></script>
-    <script src="js/analytics/pageviews.js?v=5"></script>
+    <script src="js/config.js?v=15"></script>
+    <script src="js/analytics/pageviews.js?v=7"></script>
 </head>
 <body>
 
@@ -65,6 +65,13 @@
 
         <!-- Área do grafo -->
         <div class="graph-area">
+            <div id="graph-loading" class="graph-loading blackvis-loader" role="status" aria-live="polite">
+                <video class="blackvis-loader__video" autoplay muted loop playsinline preload="auto" poster="assets/loader/blackvis-loading-still.png" aria-hidden="true" tabindex="-1">
+                    <source src="assets/loader/blackvis-loading.mp4" type="video/mp4">
+                </video>
+                <img class="blackvis-loader__still" src="assets/loader/blackvis-loading-still.png" alt="" aria-hidden="true">
+                <span class="blackvis-loader__text">Carregando dados</span>
+            </div>
             <button id="search-results-back" type="button" aria-label="Voltar aos resultados da pesquisa" hidden><img src="assets/icons/back-off.svg" alt="" width="64" height="64"></button>
             <div class="grafico-container">
                 <svg id="grafico-d3"></svg>
@@ -191,6 +198,25 @@
         </section>
     </footer>
 
+    <dialog id="suggest-designer-dialog" class="profile-request-dialog" aria-labelledby="suggest-designer-title">
+        <div class="profile-request-header">
+            <h2 id="suggest-designer-title">Indique um designer</h2>
+            <button id="suggest-designer-close" type="button" aria-label="Fechar formulário">×</button>
+        </div>
+        <form id="suggest-designer-form">
+            <label for="suggest-designer-name">Nome do designer</label>
+            <input id="suggest-designer-name" name="designer" required maxlength="120" placeholder="Ex.: Nome e sobrenome">
+            <label for="suggest-designer-social">Rede social ou site (opcional)</label>
+            <input id="suggest-designer-social" name="social" maxlength="300" placeholder="Ex.: https://instagram.com/perfil">
+            <label for="suggest-designer-email">Seu e-mail (opcional)</label>
+            <input id="suggest-designer-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Ex.: voce@email.com">
+            <label for="suggest-designer-message">Mensagem (opcional)</label>
+            <textarea id="suggest-designer-message" name="message" maxlength="2000" rows="5" placeholder="Ex.: Conheço o trabalho dessa pessoa na área de design gráfico."></textarea>
+            <p id="suggest-designer-explanation">Sua indicação será enviada à equipe do BlackVis pelo EmailJS.</p>
+            <button class="profile-request-submit" type="submit">Enviar indicação</button>
+        </form>
+        <p id="suggest-designer-result" role="status" aria-live="polite" hidden></p>
+    </dialog>
     <section id="cookie-banner" class="cookie-banner" role="dialog" aria-modal="true" aria-labelledby="cookie-banner-title" hidden>
         <div class="cookie-banner-card">
             <h2 id="cookie-banner-title">Olá!</h2>
@@ -225,26 +251,28 @@
     <script src="js/interface/card-scrollbar.js?v=1"></script>
     <script src="js/interface/works.js?v=3"></script>
     <script src="js/graph/interaction-helpers.js?v=1"></script>
-    <script src="js/graph/focus.js?v=6"></script>
-    <script src="js/interface/adinkra-card.js?v=2"></script>
-    <script src="js/interface/technique-card.js?v=3"></script>
+    <script src="js/graph/focus.js?v=7"></script>
+    <script src="js/interface/adinkra-card.js?v=3"></script>
+    <script src="js/interface/technique-card.js?v=4"></script>
     <script src="js/interface/person-card.js?v=5"></script>
-    <script src="js/interface/popups.js?v=3"></script>
+    <script src="js/interface/popups.js?v=6"></script>
+    <script src="js/interface/loading-indicator.js?v=1"></script>
+    <script src="js/interface/designer-suggestion.js?v=1"></script>
     <script src="js/interface/navigation.js?v=2"></script>
     <script src="js/interface/tutorial.js?v=3"></script>
     <script src="js/graph/name-collision.js?v=8"></script>
-    <script src="js/graph/renderer.js?v=101"></script>
+    <script src="js/graph/renderer.js?v=105"></script>
     <script src="js/graph/appearance.js?v=4"></script>
     <!-- Filtros: controles antes da inicialização do motor -->
     <script src="js/filters/data.js?v=2"></script>
-    <script src="js/filters/birth-year.js?v=7"></script>
-    <script src="js/filters/design-axis.js?v=2"></script>
-    <script src="js/filters/nationality.js?v=4"></script>
-    <script src="js/filters/name-search.js?v=2"></script>
+    <script src="js/filters/birth-year.js?v=8"></script>
+    <script src="js/filters/design-axis.js?v=4"></script>
+    <script src="js/filters/nationality.js?v=5"></script>
+    <script src="js/filters/name-search.js?v=3"></script>
     <script src="js/filters/counts.js?v=4"></script>
     <script src="js/filters/menu-controls.js?v=6"></script>
     <script src="js/filters/reset.js?v=1"></script>
-    <script src="js/filters/engine.js?v=85"></script>
+    <script src="js/filters/engine.js?v=89"></script>
 
 </body>
 </html>

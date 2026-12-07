@@ -64,7 +64,7 @@ function exibirListaPessoas(nodeData, designers) {
       item.type = "button";
       item.className = "adinkra-designer-tag";
       item.textContent = designer.Nome || designer.id;
-      item.addEventListener("click", () => focusNode(null, designer));
+      item.addEventListener("click", () => focusNode(null, designer, { clickSource: "card" }));
       item.addEventListener("mouseenter", () => {
         window._setPersonNatHover?.(designer, true);
         _highlightPersonInGraph(designer, true);

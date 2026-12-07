@@ -89,7 +89,7 @@ function exibirAreaCard(nodeData, techniques) {
       item.type = "button";
       item.className = "adinkra-technique-tag";
       item.textContent = technique.Nome || technique.id;
-      item.addEventListener("click", () => focusNode(null, technique));
+      item.addEventListener("click", () => focusNode(null, technique, { clickSource: "card" }));
       techniqueGrid.appendChild(item);
     });
   axisBlock.appendChild(techniqueGrid);
@@ -143,7 +143,7 @@ function exibirAreaCard(nodeData, techniques) {
       item.type = "button";
       item.className = "adinkra-designer-tag";
       item.textContent = person.Nome || person.id;
-      item.addEventListener("click", () => focusNode(null, person));
+      item.addEventListener("click", () => focusNode(null, person, { clickSource: "card" }));
       item.addEventListener("mouseenter", () => window._setPersonNatHover?.(person, true));
       item.addEventListener("mouseleave", () => window._setPersonNatHover?.(person, false));
       peopleGrid.appendChild(item);

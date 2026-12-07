@@ -87,3 +87,46 @@ test('recusa e hospedagem local ou não autorizada não carregam a tag', () => {
     assert.equal(page.scripts.length, 0, hostname);
   }
 });
+
+test('mede itens do acervo somente com consentimento e usa código para perfis', () => {
+  const page = openPage('blackvis.esdi.uerj.br');
+  const analytics = page.window.blackvisAnalytics;
+  const person = { id: 'Nome do designer', Nome: 'Nome do designer' };
+  analytics.trackContent(person, 'grafo');
+  analytics.setChoice(true);
+  analytics.trackContent({ id: 'Produto', isCategory: true }, 'menu');
+  analytics.trackContent({ id: 'TEC_Tipografia', Nome: 'Tipografia', isTechnique: true }, 'card');
+  analytics.trackContent(person, 'grafo');
+  analytics.trackContent({ id: 'Produto', isCategory: true }, 'grafo', 'adinkra_graph_click');
+  analytics.setChoice(false);
+  analytics.trackContent(person, 'rotulo');
+
+  const events = Array.from(page.commands()).filter(command =>
+    ['content_open', 'adinkra_graph_click'].includes(command[1]));
+  assert.deepEqual(events.map(([, event, params]) => [
+    event, params.content_type, params.content_item, params.click_source, params.send_to
+  ]), [
+    ['content_open', 'adinkra', 'Produto', 'menu', 'blackvis'],
+    ['content_open', 'tecnica', 'Tipografia', 'card', 'blackvis'],
+    ['content_open', 'pessoa', analytics.profileCode(person.id), 'grafo', 'blackvis'],
+    ['adinkra_graph_click', 'adinkra', 'Produto', 'grafo', 'blackvis']
+  ]);
+  assert.match(analytics.profileCode(person.id), /^perfil-[a-f0-9]{16}$/);
+  assert.doesNotMatch(JSON.stringify(events), /Nome do designer/);
+});
+
+test('mede uso de filtros apenas após consentimento', () => {
+  const page = openPage('blackvis.esdi.uerj.br');
+  const analytics = page.window.blackvisAnalytics;
+  analytics.trackFilter('eixo', 'Produto');
+  analytics.setChoice(true);
+  analytics.trackFilter('eixo', 'Produto');
+  analytics.trackFilter('pesquisa_nome', 'utilizada');
+  analytics.setChoice(false);
+  analytics.trackFilter('nacionalidade', 'Brasileira');
+  const events = Array.from(page.commands()).filter(command => command[1] === 'filter_use');
+  assert.deepEqual(events.map(([, , params]) => [params.filter_type, params.filter_value]), [
+    ['eixo', 'Produto'],
+    ['pesquisa_nome', 'utilizada']
+  ]);
+});

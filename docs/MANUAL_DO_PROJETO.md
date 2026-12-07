@@ -2,16 +2,29 @@
 
 Este manual é para quem recebe o código e precisa manter o site, a visualização e a API. Leia também o [README principal](../README.md) e o [mapa de JavaScript](../js/README.md). Os comandos abaixo usam PowerShell, na raiz do repositório.
 
+## Mapa do manual
+
+| Preciso... | Leia |
+| --- | --- |
+| Entender o que roda no navegador e na API | [Como o projeto funciona](#1-como-o-projeto-funciona) |
+| Instalar e iniciar o projeto | [Primeira execução local](#3-primeira-execução-local) |
+| Atualizar pessoas, fotos, símbolos ou textos | [Onde alterar cada tipo de conteúdo](#4-onde-alterar-cada-tipo-de-conteúdo) |
+| Decidir o que publicar e em qual branch | [Publicação](#5-publicação-qual-parte-precisa-ser-atualizada) |
+| Diagnosticar uma falha | [Verificações e problemas frequentes](#6-verificações-e-problemas-frequentes) |
+| Transferir a manutenção para outra pessoa | [Acessos e transferência](#7-acessos-e-futura-transferência-para-a-conta-do-projeto) |
+
 > **Situação das contas:** o contato institucional do projeto é **blackvis@esdi.uerj.br** (usado pelo projeto no Gmail). Este endereço é a referência para solicitar ou centralizar acessos futuros. O serviço atual do Render pode continuar vinculado à conta pessoal da responsável; o e-mail de contato **não concede acesso automaticamente** ao Render, GitHub, Google Cloud ou FTP. Confira os proprietários reais em cada painel antes de assumir a manutenção.
 
 ## 1. Como o projeto funciona
 
-```text
-Navegador (index.html / visualizacao.html / aviso-de-privacidade.html)
-  ├─ HTML, JS, CSS compilado, imagens e JSON públicos → hospedagem estática
-  └─ /api/* → blackvis-api.onrender.com (Node, server/works.cjs)
-                 ├─ cadastro privado de designers → arquivo JSON secreto
-                 └─ ícones, adinkras e fotos da equipe → Google Drive
+```mermaid
+flowchart LR
+    A["Visitante"] --> B["Site estático<br/>index.html e visualizacao.html"]
+    B --> C["HTML, JavaScript, CSS<br/>e dados públicos"]
+    B -->|"/api/*"| D["API BlackVis<br/>server/works.cjs"]
+    D --> E["Cadastro privado<br/>designers.json"]
+    D --> F["Google Drive<br/>fotos e ícones"]
+    B -->|"com consentimento"| G["Google Analytics 4"]
 ```
 
 - **Página inicial e páginas institucionais:** HTML e JavaScript próprios. A equipe e as publicações são lidas de `data/*.json` públicos.
@@ -25,6 +38,33 @@ Navegador (index.html / visualizacao.html / aviso-de-privacidade.html)
 Os IDs `G-83S2SDQKFX` e `G-DBKNP7702J` recebem os mesmos eventos em `blackvisesdi.github.io/BlackVis` e `blackvis.esdi.uerj.br` (e na variante `www`). `js/analytics/pageviews.js` envia **uma visualização a cada propriedade por abertura de página** após o visitante aceitar a análise; `index.html`, `visualizacao.html` e `aviso-de-privacidade.html` carregam esse módulo. A recusa impede o carregamento da tag. O hostname fica em `page_location`, permitindo separar os dois endereços nos relatórios. Localhost e outras hospedagens não enviam dados.
 
 Para validar uma publicação, abra cada domínio em uma janela limpa, aceite os cookies e confira na aba Network do navegador a carga de `gtag/js?id=G-83S2SDQKFX` e o envio de `page_view` para **ambos os IDs**. Em seguida, verifique **Tempo real** ou **DebugView** nas duas propriedades GA4. Repita com recusa: não deve carregar a tag. Bloqueadores de rastreamento podem impedir a contagem. Se o mesmo visitante navegar entre os dois domínios e for necessário manter uma sessão única, configure **medição entre domínios** em cada fluxo Web; o código das páginas sozinho não liga as sessões. Consulte a [orientação oficial do Google](https://support.google.com/analytics/answer/10071811).
+
+### Ranking de cliques no GA4
+
+Em cada propriedade GA4, abra **Administrador → Definições personalizadas** e crie as dimensões abaixo com escopo **Evento**.
+
+| Dimensão | Parâmetro |
+| --- | --- |
+| Tipo de conteúdo | `content_type` |
+| Item do acervo | `content_item` |
+| Origem do clique | `click_source` |
+| Controle da interface | `interface_control` |
+| Tipo de filtro | `filter_type` |
+| Valor do filtro | `filter_value` |
+
+Em **Explorar → Formato livre**, use **Item do acervo** nas linhas e **Contagem de eventos** nos valores. Ordene do maior para o menor. Filtre **Nome do evento** por `content_open` e crie uma aba por **Tipo de conteúdo** (`adinkra`, `tecnica` e `pessoa`). O evento mede aberturas de fichas por clique. Para contar destaques de Adinkras no grafo, use o evento `adinkra_graph_click`. Para comparar ações como abrir o tutorial ou acessar a visualização, filtre por `interface_click` e use **Controle da interface** nas linhas, excluindo `(not set)`. Cada ranking usa a contagem do seu próprio evento.
+
+Para identificar o filtro mais usado, filtre **Nome do evento** por `filter_use`, coloque **Tipo de filtro** nas linhas e **Contagem de eventos** nos valores. Use **Valor do filtro** para comparar as escolhas. A pesquisa por nome envia somente `pesquisa_nome` e `utilizada`, sem o texto digitado.
+
+Para relacionar os códigos de perfil aos nomes, abra a visualização, aguarde o grafo carregar e execute no console do navegador.
+
+```js
+console.table(allNodes
+  .filter(node => !node.isCategory && !node.isTechnique)
+  .map(node => ({ codigo: blackvisAnalytics.profileCode(node.id), nome: node.Nome })));
+```
+
+A coleta detalhada vale a partir da publicação. As dimensões podem levar de 24 a 48 horas para ficar disponíveis nos relatórios. [Dimensões personalizadas](https://support.google.com/analytics/answer/14240153?hl=pt-BR) · [Exploração de formato livre](https://support.google.com/analytics/answer/9327972?hl=pt-BR)
 
 ## 2. Arquivos e pastas
 
@@ -59,7 +99,7 @@ Para validar uma publicação, abra cada domínio em uma janela limpa, aceite os
 | `server/dev.cjs`, `local-site.cjs` | Inicialização local conjunta e servidor estático de desenvolvimento. |
 | `server/works.security.test.cjs` | Testes da API. |
 | `.env.example` | Nomes e exemplos das variáveis locais; copiar para `.env`. |
-| `secrets/` e `.env` | Arquivos locais privados, ignorados pelo Git. **Nunca publicar.** |
+| `secrets/` e `.env` | A pasta `secrets/` vem com instruções. Os JSONs privados e o `.env` são ignorados pelo Git. **Nunca publicar esses dados.** |
 
 Se adicionar um arquivo JavaScript à visualização, inclua o `<script>` em `visualizacao.html` **antes** de `js/filters/engine.js` e respeite as dependências descritas em `js/README.md`.
 
@@ -90,7 +130,17 @@ Para compilar sem deixar o servidor aberto, execute `npm run sass`. Para rodar s
 
 Os IDs de pasta têm valores padrão em `server/works.cjs`. **O valor configurado no `.env` ou no Render prevalece sobre o padrão.** Se uma pasta for movida ou trocada, atualize a variável no ambiente que executa a API. O `.env` local não altera o Render.
 
+### Autorização de dados e indicação de designers
+
+O botão **Autorize ou edite seus dados** da página inicial abre o formulário `https://forms.gle/JgvKJFPeGN4QKwD96`. Quando uma pesquisa na visualização não encontra um nome, o botão **Indique um designer** abre um formulário curto. O envio usa EmailJS com o modelo de destinatário fixo `blackvisesdi@gmail.com`. Configure **Subject** como `{{title}}`, **Content** como `{{message}}` e **Reply-To** como `{{email}}`. Para indicações sem e-mail de contato, o código usa o próprio endereço do projeto no Reply-To. Para trocar o destinatário depois, atualize o modelo no EmailJS e o endereço `mailto:` em `js/interface/designer-suggestion.js`.
+
+Os identificadores públicos `serviceId`, `templateId` e `publicKey` ficam em `window.BLACKVIS_EMAILJS`, no arquivo `js/config.js`. Não coloque senha de e-mail nem chave privada no JavaScript. Configure no EmailJS as proteções de origem disponíveis no plano. Sem os três identificadores, o formulário abre um rascunho no aplicativo de e-mail do visitante.
+
 ## 4. Onde alterar cada tipo de conteúdo
+
+### Indicador de carregamento
+
+A visualização usa o vídeo original em `assets/loader/blackvis-loading.mp4` e o quadro estático em `assets/loader/blackvis-loading-still.png` para quem prefere movimento reduzido. O tamanho do ícone é controlado por `--blackvis-loader-size` em `styles/layout/page.scss`. O indicador só sai depois que os ícones SVG e as transições iniciais do grafo terminam; `js/interface/loading-indicator.js` controla sua exibição e `js/graph/renderer.js` informa quando o grafo está pronto.
 
 ### Pessoas da visualização
 
@@ -117,6 +167,18 @@ Os arquivos são servidos por `GET /api/adinkras/icon?name=...`, com `variant=ho
 
 ## 5. Publicação: qual parte precisa ser atualizada?
 
+```mermaid
+flowchart LR
+    A["develop<br/>trabalho contínuo"] -->|"quando houver uma versão pronta"| B["vX.Y<br/>revisão da versão"]
+    B --> C["gh-pages<br/>publicar no GitHub Pages"]
+    C --> D["Conferir o site publicado"]
+    D --> E["main<br/>versão aprovada"]
+    E --> F["Tag da versão"]
+    B -->|"correções da versão"| A
+```
+
+A branch `vX.Y` é criada somente para preparar uma versão. Os commits do dia a dia permanecem em `develop`. O domínio institucional e a API no Render têm etapas próprias, descritas abaixo.
+
 | Mudança | Publicar interface estática? | Atualizar Render/API? |
 | --- | --- | --- |
 | HTML, SCSS/CSS, JS da interface, `data/*.json` públicos ou assets locais | Sim | Não |
@@ -128,7 +190,7 @@ Os arquivos são servidos por `GET /api/adinkras/icon?name=...`, com `variant=ho
 
 ### 5.1. Fluxo de código no GitHub
 
-Repositório: [blackvisesdi/BlackVis](https://github.com/blackvisesdi/BlackVis). **Não suponha que a branch local `main` está atualizada**: neste checkout, o trabalho corrente está em `v2.1`, enquanto o GitHub Pages publica a branch `gh-pages`. Antes de cada alteração:
+Repositório: [blackvisesdi/BlackVis](https://github.com/blackvisesdi/BlackVis). `develop` recebe o trabalho contínuo. `main` registra a última versão aprovada. `gh-pages` publica o site no GitHub Pages. Uma branch `vX.Y` só é criada quando a equipe decide preparar uma versão, sem relação com a frequência dos commits em `develop`. Antes de cada alteração:
 
 ```powershell
 git status
@@ -136,7 +198,7 @@ git fetch origin
 git branch -vv
 ```
 
-Trabalhe na branch de desenvolvimento combinada pela equipe; não force push nem sobrescreva arquivos de outra pessoa. Execute `npm run sass` se mudou SCSS, confira a página local e rode `node --test server/works.security.test.cjs` se alterou a API. Depois:
+Trabalhe em `develop` ou numa branch de trabalho criada a partir dela. Execute `npm run sass` se mudou SCSS, confira a página local e rode `node --test server/works.security.test.cjs` se alterou a API. Depois:
 
 ```powershell
 git add -p
@@ -144,22 +206,26 @@ git commit -m "Descreve a alteração"
 git push origin HEAD
 ```
 
-`git add -p` seleciona alterações em arquivos já rastreados. Para arquivos novos, adicione cada caminho explicitamente com `git add caminho/do/arquivo` (substitua pelo caminho real). Abra um Pull Request para `main` e revise o resultado antes do merge. Não inclua `.env`, `secrets/`, `node_modules/` ou arquivos pessoais. `git status` deve mostrar somente o que se pretende publicar.
+`git add -p` seleciona alterações em arquivos já rastreados. Para arquivos novos, adicione cada caminho explicitamente com `git add caminho/do/arquivo` (substitua pelo caminho real). Integre branches de trabalho em `develop` por Pull Request. Não inclua `.env`, `secrets/`, `node_modules/` ou arquivos pessoais. `git status` deve mostrar somente o que se pretende publicar.
+
+Quando for necessário publicar uma nova versão, crie `vX.Y` a partir da `develop` atualizada. Faça as correções dessa versão na própria branch e revise o resultado. Integre a mesma branch em `gh-pages`, confira o site publicado e, após a validação, integre-a em `main`. Se surgir uma correção durante a validação, aplique-a em `vX.Y`, publique novamente e só então atualize `main`. Depois, traga para `develop` as correções que tenham sido feitas na branch da versão. Não crie uma branch de versão para cada commit.
+
+Para corrigir uma versão antiga sem incluir mudanças futuras de `develop`, crie uma branch de correção a partir da tag ou do commit daquela versão. Publique a correção pelo mesmo fluxo e integre-a também em `develop`. Identifique as versões aprovadas com tags Git para poder escolher esse ponto de partida sem depender da permanência das branches de versão.
 
 ### 5.2. GitHub Pages
 
-Confira em **GitHub → Settings → Pages** qual branch e pasta estão configuradas. Neste projeto, a publicação usa `gh-pages` a partir da raiz. URL conhecida: [blackvisesdi.github.io/BlackVis](https://blackvisesdi.github.io/BlackVis/). Depois de aprovar a alteração em `main`, integre `main` em `gh-pages` por Pull Request ou por merge local, preservando o histórico, e confira a publicação no navegador. Um exemplo de merge local, **somente com árvore de trabalho limpa e acesso de publicação**, é:
+Confira em **GitHub → Settings → Pages** qual branch e pasta estão configuradas. Neste projeto, a publicação usa `gh-pages` a partir da raiz. URL conhecida: [blackvisesdi.github.io/BlackVis](https://blackvisesdi.github.io/BlackVis/). Integre a branch da versão em `gh-pages` por Pull Request ou por merge local, preservando o histórico, e confira a publicação no navegador. Um exemplo de merge local, **somente com árvore de trabalho limpa e acesso de publicação**, é:
 
 ```powershell
 git fetch origin
 $branchPublicacao = "publicar-$(Get-Date -Format yyyyMMdd-HHmmss)"
 git switch -c $branchPublicacao origin/gh-pages
-git merge origin/main --no-ff
+git merge origin/v2.2 --no-ff
 git push origin HEAD:gh-pages
 git switch -
 ```
 
-Se houver conflitos, resolva e teste antes do push. O script `npm run deploy` executa apenas `git push origin HEAD:gh-pages`; ele pode falhar quando a branch atual e `gh-pages` têm históricos diferentes. Não use `--force` para contornar isso. Após o deploy, verifique `index.html`, `visualizacao.html`, imagens, filtros, console do navegador e a chamada à API.
+Substitua `v2.2` pelo nome da versão em publicação. Se houver conflitos, resolva e teste antes do push. O script `npm run deploy` executa apenas `git push origin HEAD:gh-pages`; use-o somente se `HEAD` já contiver o merge revisado da versão em `gh-pages`. Não use `--force` para contornar históricos diferentes. Após o deploy, verifique `index.html`, `visualizacao.html`, imagens, filtros, console do navegador e a chamada à API. Só então integre a versão em `main`.
 
 ### 5.3. Domínio institucional por FTP
 

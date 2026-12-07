@@ -25,6 +25,59 @@ body {
   overflow: hidden;
 }
 
+.graph-loading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  background: #000;
+  color: #ddd;
+  font-size: clamp(16px, 1.4vw, 22px);
+  text-align: center;
+}
+
+.graph-loading[hidden] {
+  display: none;
+}
+
+.graph-loading.is-error :is(.blackvis-loader__video, .blackvis-loader__still) {
+  display: none;
+}
+
+.blackvis-loader {
+  --blackvis-loader-size: clamp(120px, 17vw, 200px);
+}
+
+.blackvis-loader__video,
+.blackvis-loader__still {
+  display: block;
+  width: var(--blackvis-loader-size);
+  height: var(--blackvis-loader-size);
+  object-fit: contain;
+}
+
+.blackvis-loader__still {
+  display: none;
+}
+
+.blackvis-loader__text {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blackvis-loader__video {
+    display: none;
+  }
+  .blackvis-loader__still {
+    display: block;
+  }
+}
 .info-panel {
   position: absolute;
   right: 0;
@@ -5516,6 +5569,139 @@ body.legend-open .bottom-bar.menu .menu-help {
   cursor: not-allowed;
 }
 
+.profile-request-dialog {
+  box-sizing: border-box;
+  width: min(510px, 100vw - 32px);
+  max-height: min(760px, 100vh - 32px);
+  padding: 24px;
+  border: 1px solid #777;
+  border-radius: 16px;
+  background: #111;
+  color: #eee;
+  font-family: "Montserrat BlackVis", sans-serif;
+}
+
+.profile-request-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.profile-request-header {
+  display: flex;
+  align-items: start;
+  gap: 18px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.profile-request-header h2 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.2;
+}
+
+.profile-request-header button {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #eee;
+  cursor: pointer;
+  font-size: 29px;
+  line-height: 1;
+}
+
+.profile-request-dialog form {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-request-dialog form[hidden] {
+  display: none;
+}
+
+.profile-request-dialog label {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-request-dialog :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #777;
+  border-radius: 7px;
+  background: #1b1b1b;
+  color: #fff;
+  font: inherit;
+}
+
+.profile-request-dialog :is(input, textarea)::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+.profile-request-select {
+  position: relative;
+}
+
+.profile-request-select select {
+  appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.profile-request-select::after {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #eee;
+  border-bottom: 2px solid #eee;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.profile-request-select select:hover {
+  background-color: #292929;
+}
+
+.profile-request-dialog textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.profile-request-dialog :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.profile-request-dialog p {
+  margin: 5px 0 9px;
+  color: #bbb;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.profile-request-submit {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #eee;
+  border-radius: 9px;
+  background: #eee;
+  color: #111;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.profile-request-submit:hover {
+  background: #d6d6d6;
+}
+
 .home-page .home-values li {
   margin-bottom: 23px;
   font-size: clamp(16px, 1.1vw, 21px);
@@ -6339,6 +6525,13 @@ body.privacy-page .privacy-text-scroll::-webkit-scrollbar-button {
   background: rgba(34, 34, 34, 0.7);
   backdrop-filter: none;
   font-weight: 400;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.bottom-bar.menu .menu-tools .nav-updates:active {
+  cursor: grabbing;
 }
 
 .bottom-bar.menu .menu-tools .nav-updates-heading {

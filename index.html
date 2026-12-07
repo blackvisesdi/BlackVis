@@ -5,12 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://d3js.org https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http://127.0.0.1:* http://localhost:*; font-src 'self' data:; connect-src 'self' https://blackvis-api.onrender.com https://www.google-analytics.com https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com http://127.0.0.1:* http://localhost:*; frame-src https://drive.google.com https://www.youtube-nocookie.com; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://d3js.org https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http://127.0.0.1:* http://localhost:*; font-src 'self' data:; connect-src 'self' https://blackvis-api.onrender.com https://api.emailjs.com https://www.google-analytics.com https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com http://127.0.0.1:* http://localhost:*; frame-src https://drive.google.com https://www.youtube-nocookie.com; form-action 'self'">
   <title>BLACKVIS</title>
   <link rel="icon" type="image/png">
-  <link rel="stylesheet" href="./styles/css/style.css?v=133">
-  <script src="./js/config.js?v=12"></script>
-  <script src="./js/analytics/pageviews.js?v=5"></script>
+  <link rel="stylesheet" href="./styles/css/style.css?v=136">
+  <script src="./js/config.js?v=15"></script>
+  <script src="./js/analytics/pageviews.js?v=7"></script>
 </head>
 <body class="home-page">
   <header class="site-header">
@@ -46,7 +46,7 @@
         <div>
           <h2>Visualização em rede</h2>
           <p>Nesta visualização, encontramos todos os designers de nosso acervo organizados em uma rede que os conecta por eixo de atuação e técnicas de design. É possível filtrá-la por eixo, nacionalidade e ano de nascimento.</p>
-          <a class="home-access-link" href="./visualizacao.html" aria-label="Acesse a visualização">
+          <a class="home-access-link" data-analytics-click="acessar_visualizacao" href="./visualizacao.html" aria-label="Acesse a visualização">
             ACESSE A VISUALIZAÇÃO
           </a>
         </div>
@@ -64,8 +64,8 @@
           <h3>BLACKVIS</h3>
           <p>é uma <em>iniciativa do Coletivo Negro de Design</em> da Escola Superior de Desenho Industrial da Universidade do Estado do Rio de Janeiro (ESDI/UERJ) em parceria com o projeto de extensão MediaLAB UERJ.</p>
           <div class="home-about-actions">
-            <a class="site-outline-link" href="https://docs.google.com/forms/d/e/1FAIpQLScFAvtCjwBqkBfqZHWVpuiCjn-SH31HhH-jA2qUwpUsZtKeQg/viewform" target="_blank" rel="noopener noreferrer">INDIQUE NOVOS DESIGNERS</a>
-            <button class="site-outline-link" type="button" disabled title="Solicitações de alteração ou remoção indisponíveis por enquanto">SOLICITE ALTERAÇÃO OU REMOÇÃO</button>
+            <a class="site-outline-link" data-analytics-click="indicar_designers" href="https://docs.google.com/forms/d/e/1FAIpQLScFAvtCjwBqkBfqZHWVpuiCjn-SH31HhH-jA2qUwpUsZtKeQg/viewform" target="_blank" rel="noopener noreferrer">INDIQUE NOVOS DESIGNERS</a>
+            <a class="site-outline-link" data-analytics-click="autorizar_editar_dados" href="https://forms.gle/JgvKJFPeGN4QKwD96" target="_blank" rel="noopener noreferrer">AUTORIZE OU EDITE SEUS DADOS</a>
           </div>
         </div>
         <p>Nosso objetivo é contribuir para maior representatividade de designers negros e da cultura afro-brasileira na historiografia e no ensino de design no Brasil. Blackvis é um projeto de humanidades digitais que apresenta seu banco de dados em visualizações interativas. Buscamos reunir informações dispersas na internet com intuito de facilitar a pesquisa, consulta e análise dos perfis de designers negros em diversas frentes de atuação. Nossa intenção é que professores, pesquisadores, estudantes e profissionais de design consultem a plataforma ao buscar referências de designers negros.</p>
@@ -129,7 +129,7 @@
           <p>O projeto Blackvis é uma iniciativa com foco no ensino do design no Brasil. No entanto, para realização de uma verdadeira educação antirracista é preciso conhecer e estudar a teoria de questões étnico-raciais no Brasil.</p>
           <p>Com intuito de facilitar a introdução ao campo de conhecimento reunimos algumas referências bibliográficas e conteúdos interessantes para professores e estudantes no início dessa jornada. Além disso, reunimos produções bibliográficas de autores negros sobre design.</p>
         </div>
-        <article class="home-bibliography"><h3>Bibliografia</h3><a class="home-bibliography-download" href="https://docs.google.com/spreadsheets/d/1pYa8BmiC11ESamCJuoTF_UwoFqzcwOXXqz-dJZqNXcA/export?format=xlsx" target="_blank" rel="noopener noreferrer" aria-label="Baixar planilha de referências bibliográficas" title="Baixar planilha de referências bibliográficas"><img src="./assets/icons/home/baixar.svg" alt=""></a><p><strong>Acesse nossa planilha:</strong></p><p class="home-bibliography-link"><a href="https://docs.google.com/spreadsheets/d/1pYa8BmiC11ESamCJuoTF_UwoFqzcwOXXqz-dJZqNXcA/edit?gid=290730528" target="_blank" rel="noopener noreferrer">Referências bibliográficas</a></p></article>
+        <article class="home-bibliography"><h3>Bibliografia</h3><a class="home-bibliography-download" data-analytics-click="baixar_bibliografia" href="https://docs.google.com/spreadsheets/d/1pYa8BmiC11ESamCJuoTF_UwoFqzcwOXXqz-dJZqNXcA/export?format=xlsx" target="_blank" rel="noopener noreferrer" aria-label="Baixar planilha de referências bibliográficas" title="Baixar planilha de referências bibliográficas"><img src="./assets/icons/home/baixar.svg" alt=""></a><p><strong>Acesse nossa planilha:</strong></p><p class="home-bibliography-link"><a href="https://docs.google.com/spreadsheets/d/1pYa8BmiC11ESamCJuoTF_UwoFqzcwOXXqz-dJZqNXcA/edit?gid=290730528" target="_blank" rel="noopener noreferrer">Referências bibliográficas</a></p></article>
       </div>
     </section>
   </main>
@@ -176,6 +176,6 @@
   </section>
   <script src="./js/analytics/consent.js?v=2"></script>
   <script src="./js/pages/home/home-content.js?v=11"></script>
-  <script src="./js/pages/home/home.js?v=7"></script>
+  <script src="./js/pages/home/home.js?v=13"></script>
 </body>
 </html>

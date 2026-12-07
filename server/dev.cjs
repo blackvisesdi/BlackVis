@@ -3,6 +3,7 @@
  * Ctrl+C encerra ambos; portas ocupadas são substituídas automaticamente por portas livres.
  */
 const path = require('node:path');
+const fs = require('node:fs');
 const net = require('node:net');
 const readline = require('node:readline');
 const { startSite } = require('./local-site.cjs');
@@ -10,6 +11,16 @@ const { server: works } = require('./works.cjs');
 let site;
 let stopWatching;
 let stopping = false;
+
+function checkLocalFile(label, file) {
+  const resolved = path.resolve(file);
+  try {
+    if (fs.statSync(resolved).size > 0) return;
+    console.warn(`${label}: o arquivo ${resolved} está vazio.`);
+  } catch {
+    console.warn(`${label}: o arquivo ${resolved} não foi encontrado.`);
+  }
+}
 
 function portAvailable(port) {
   return new Promise(resolve => {
@@ -71,6 +82,9 @@ works.on('error', startupError);
 
 // Procura portas livres para a galeria e para o site, evitando processos antigos.
 (async () => {
+  checkLocalFile('Cadastro de designers', process.env.DESIGNERS_DATA_FILE || path.join(__dirname, '../secrets/designers.json'));
+  const credentialsFile = process.env.GOOGLE_SERVICE_ACCOUNT_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (credentialsFile) checkLocalFile('Credenciais do Google Drive', credentialsFile);
   const worksPort = await findAvailablePort(5501);
   if (!worksPort) {
     console.error('Não foi encontrada uma porta livre para a API.');
@@ -107,6 +121,7 @@ works.on('error', startupError);
     root: path.resolve(__dirname, '..'),
     host: '127.0.0.1',
     port: sitePort,
+    apiBase,
     open: process.env.DEV_NO_OPEN !== '1'
   }));
   site.on('error', startupError);
