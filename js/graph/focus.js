@@ -818,6 +818,9 @@ function focusNode(event, d, options = {}) {
     // No grafo, o adinkra destaca as técnicas conectadas. A seleção
     // pelo Menu é o caminho que filtra pessoas.
     window._toggleCategoryHighlight(d.id);
+    if (options.clickSource) {
+      window.blackvisAnalytics?.trackContent(d, options.clickSource, "adinkra_graph_click");
+    }
     return;
   }
 
@@ -946,6 +949,7 @@ function focusNode(event, d, options = {}) {
 
   _applyBouquetForce(d, neighbors, svgW, svgH);
   _renderGraphFocus(d, neighbors, options);
+  if (options.clickSource) window.blackvisAnalytics?.trackContent(d, options.clickSource);
 
   if (simulation) {
     simulation

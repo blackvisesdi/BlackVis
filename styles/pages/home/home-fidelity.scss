@@ -52,6 +52,25 @@
 .home-page .home-about-actions .site-outline-link { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(100%, 410px); min-width: 0; max-width: 100%; padding: 13px 26px; border: 2px solid #999; border-radius: 14px; background: #000; font-size: clamp(14px, 1.05vw, 20px); font-weight: 750; line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 .home-page .home-about-actions .site-outline-link:not(:disabled):is(:hover, :focus-visible) { background: #292929; border-color: #fff; color: #fff; }
 .home-page .home-about-actions .site-outline-link:disabled { border-color: #555; background: #111; color: #999; cursor: not-allowed; }
+.profile-request-dialog { box-sizing: border-box; width: min(510px, calc(100vw - 32px)); max-height: min(760px, calc(100vh - 32px)); padding: 24px; border: 1px solid #777; border-radius: 16px; background: #111; color: #eee; font-family: "Montserrat BlackVis", sans-serif; }
+.profile-request-dialog::backdrop { background: rgba(0, 0, 0, .78); }
+.profile-request-header { display: flex; align-items: start; gap: 18px; justify-content: space-between; margin-bottom: 18px; }
+.profile-request-header h2 { margin: 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; }
+.profile-request-header button { flex: 0 0 auto; padding: 0 4px; border: 0; background: none; color: #eee; cursor: pointer; font-size: 29px; line-height: 1; }
+.profile-request-dialog form { display: grid; gap: 8px; }
+.profile-request-dialog form[hidden] { display: none; }
+.profile-request-dialog label { margin-top: 6px; font-size: 14px; font-weight: 600; }
+.profile-request-dialog :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #777; border-radius: 7px; background: #1b1b1b; color: #fff; font: inherit; }
+.profile-request-dialog :is(input, textarea)::placeholder { color: #999; opacity: 1; }
+.profile-request-select { position: relative; }
+.profile-request-select select { appearance: none; padding-right: 38px; cursor: pointer; }
+.profile-request-select::after { content: ""; position: absolute; right: 17px; top: 50%; width: 8px; height: 8px; border-right: 2px solid #eee; border-bottom: 2px solid #eee; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.profile-request-select select:hover { background-color: #292929; }
+.profile-request-dialog textarea { min-height: 110px; resize: vertical; }
+.profile-request-dialog :is(input, select, textarea, button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.profile-request-dialog p { margin: 5px 0 9px; color: #bbb; font-size: 13px; line-height: 1.4; }
+.profile-request-submit { min-height: 44px; padding: 10px 16px; border: 1px solid #eee; border-radius: 9px; background: #eee; color: #111; cursor: pointer; font-size: 15px; font-weight: 700; }
+.profile-request-submit:hover { background: #d6d6d6; }
 .home-page .home-values li { margin-bottom: 23px; font-size: clamp(16px, 1.1vw, 21px); line-height: 1.16; }
 .home-page .home-values li:nth-child(1) { color: #d47cae; }
 .home-page .home-values li:nth-child(1) strong { color: #e92f9c; }

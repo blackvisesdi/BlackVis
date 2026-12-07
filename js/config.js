@@ -7,6 +7,9 @@ window.BLACKVIS_API_URL = "https://blackvis-api.onrender.com";
 // Nunca coloque credenciais aqui.
 window.BLACKVIS_GA_MEASUREMENT_IDS = ["G-83S2SDQKFX", "G-DBKNP7702J"];
 
+// IDs públicos do EmailJS. Configure o serviço e o modelo antes de ativar o envio direto.
+window.BLACKVIS_EMAILJS = { serviceId: "service_l0gxvzp", templateId: "template_a3dhalb", publicKey: "WRPotA2SQYbpdEy2_" };
+
 // Lançamento sem galeria de obras. Troque para true quando as obras estiverem prontas.
 window.BLACKVIS_SHOW_WORKS = false;
 
@@ -19,6 +22,13 @@ window.getBlackvisApiBase = (() => {
     }
     if (!pending) {
       pending = (async () => {
+        try {
+          const response = await fetch('/__api', { signal: AbortSignal.timeout(1000) });
+          if (response.ok) {
+            const config = await response.json();
+            if (config.base) return config.base;
+          }
+        } catch { /* Outros servidores locais não expõem essa rota. */ }
         for (let port = 5501; port <= 5510; port += 1) {
           try {
             const response = await fetch(`http://${window.location.hostname}:${port}/api/designers`, {

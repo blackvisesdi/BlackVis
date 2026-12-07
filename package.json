@@ -2,9 +2,12 @@
   "name": "blackvis",
   "version": "1.0.0",
   "description": "Visualização interativa de designers negros com D3.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "works": "node --env-file-if-exists=.env server/works.cjs",
-    "dev": "concurrently --kill-others-on-fail \"npm run sass:watch\" \"node --env-file-if-exists=.env server/dev.cjs\"",
+    "dev": "concurrently --kill-others-on-fail \"sass --watch styles/main.scss:styles/css/style.css --no-source-map\" \"node --env-file-if-exists=.env server/dev.cjs\"",
     "sass": "sass styles/main.scss:styles/css/style.css --no-source-map",
     "sass:watch": "sass --watch styles/main.scss:styles/css/style.css --no-source-map",
     "deploy": "git push origin HEAD:gh-pages"
