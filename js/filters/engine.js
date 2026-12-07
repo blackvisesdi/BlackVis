@@ -99,11 +99,19 @@ Promise.all([d3.json("data/areas.json"), loadDesignersFromApi()])
     setupMenuControls();
 
     window.applyAllFilters();
+    const menuIcons = document.querySelectorAll(".category-btn img, .nav-logo-img");
+    return Promise.all([
+      window.blackvisInitialGraphReady,
+      ...Array.from(menuIcons, (image) => image.decode?.().catch(() => {}))
+    ]).then(() => {
+      window.blackvisGraphLoader?.hide();
+    });
   })
   .catch((error) => {
     console.error("Erro fatal ao carregar dados:", error);
     const details = document.getElementById("nav-updates-details");
     if (details) details.textContent = "Informações de atualização indisponíveis.";
+    window.blackvisGraphLoader?.fail("Não foi possível carregar os dados da visualização.");
     showToast("Erro ao carregar os dados.", "erro");
   });
 
@@ -232,7 +240,19 @@ function applyAllFilters(centerNodes = false) {
           if (searchInput) searchInput.value = "";
           window.applyAllFilters();
         };
-        showToast("Designer não encontrado", "erro", null, true, window._lastFilterAction);
+        const existsOutsideFilters = allNodes.some((node) =>
+          !node.isCategory && !node.isTechnique &&
+          normalizeKey(node.Nome || "").split(" ").some((part) => part.startsWith(searchTerm))
+        );
+        showToast(
+          existsOutsideFilters ? "Nenhum designer encontrado para os filtros selecionados." : "Designer não encontrado",
+          "erro", null, true, window._lastFilterAction,
+          existsOutsideFilters ? null : {
+            label: "Indique um designer",
+            analyticsControl: "indicar_designer_busca",
+            onClick: () => window.openDesignerSuggestion?.(rawSearchTerm)
+          }
+        );
         return;
       }
 

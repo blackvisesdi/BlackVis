@@ -69,20 +69,53 @@
     window.dispatchEvent(new CustomEvent("blackvis:consent-change", { detail: { accepted } }));
   }
 
-  window.blackvisAnalytics = { readChoice, setChoice, send };
+  // Código do registro do acervo, usado também na consulta local do ranking.
+  function profileCode(id) {
+    let hash = 0xcbf29ce484222325n;
+    for (const character of String(id)) {
+      hash = BigInt.asUintN(64, (hash ^ BigInt(character.codePointAt(0))) * 0x100000001b3n);
+    }
+    return "perfil-" + hash.toString(16).padStart(16, "0");
+  }
+
+  function trackContent(node, source, action = "content_open") {
+    if (!enabled || node?.id == null) return;
+    const type = node.isCategory ? "adinkra" : node.isTechnique ? "tecnica" : "pessoa";
+    const item = type === "pessoa" ? profileCode(node.id) : String(node.Nome || node.id);
+    send(action, {
+      content_type: type,
+      content_item: item.slice(0, 100),
+      click_source: source
+    });
+  }
+
+  function trackFilter(type, value) {
+    if (!enabled) return;
+    send("filter_use", {
+      filter_type: type,
+      filter_value: String(value).slice(0, 100)
+    });
+  }
+
+  window.blackvisAnalytics = { readChoice, setChoice, send, trackContent, trackFilter, profileCode };
   enabled = readChoice() === "accepted" && canMeasure;
   if (enabled) start();
 
-  // Mede apenas a categoria da interação. Nunca envia nomes ou texto dos cards.
+  // Identifica controles por rótulos estáticos ou IDs, sem ler texto digitado.
   document.addEventListener("click", (event) => {
     if (!enabled) return;
+    if (!event.isTrusted) return;
     const target = event.target.closest("button, a");
     if (!target || target.closest("#cookie-banner, #cookie-settings")) return;
     let area = "interface";
     if (target.closest(".top-nav")) area = "navegacao";
     else if (target.closest(".bottom-bar")) area = "filtros";
     else if (target.closest(".info-panel")) area = "card";
-    send("interface_click", { interface_area: area });
+    const control = target.dataset.analyticsClick || target.id;
+    send("interface_click", {
+      interface_area: area,
+      ...(control && { interface_control: control })
+    });
   });
   let graphPress;
   document.addEventListener("pointerdown", (event) => {

@@ -22,7 +22,8 @@ npm-debug.log*
 .env.*.local
 
 # Credenciais do Google Drive e contas de serviço
-secrets/
+secrets/*
+!secrets/README.md
 *.pem
 *.key
 credentials.json

@@ -196,6 +196,7 @@ function renderLocationFilters() {
         } else {
           selection.groups.add(group);
           selection.expanded.add(group);
+          window.blackvisAnalytics?.trackFilter(isBrazilian ? "regiao" : "continente", group);
         }
         syncLocationFilter(groupField, detailField);
         window._lastFilterAction = selectedGroup
@@ -227,7 +228,10 @@ function renderLocationFilters() {
         button.addEventListener("click", () => {
           closeCardForFilterChange();
           if (selectedDetail) selection.details.delete(entry);
-          else selection.details.add(entry);
+          else {
+            selection.details.add(entry);
+            window.blackvisAnalytics?.trackFilter(isBrazilian ? "estado" : "pais", entry);
+          }
           selection.groups.add(group);
           selection.expanded.add(group);
           syncLocationFilter(groupField, detailField);
@@ -262,6 +266,7 @@ function setupNationalityFilter() {
         window._lastFilterAction = null;
       } else {
         window.selectedNationalities.add(val);
+        window.blackvisAnalytics?.trackFilter("nacionalidade", val);
         window._lastFilterAction = () => {
           if (activeNode?.isTechnique) closeCardForFilterChange();
           window.selectedNationalities.delete(val);

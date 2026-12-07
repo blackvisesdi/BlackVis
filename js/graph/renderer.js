@@ -180,7 +180,21 @@ function drawForceGraph(data, centerNodes = false) {
     }
   });
 
-  if (centerNodes) {
+  const isFirstDraw = _graphFirstDraw;
+  const initialIconPromises = [];
+  const waitForInitialIcon = (imageElement) => {
+    if (!isFirstDraw) return;
+    initialIconPromises.push(new Promise((resolve) => {
+      if (imageElement.__blackvisInitialReady) resolve();
+      else imageElement.__blackvisInitialResolve = resolve;
+    }));
+  };
+  const markInitialIconReady = (imageElement) => {
+    imageElement.__blackvisInitialReady = true;
+    imageElement.__blackvisInitialResolve?.();
+    imageElement.__blackvisInitialResolve = null;
+  };
+  if (centerNodes || isFirstDraw) {
     graphData.nodes.forEach((node) => {
       if (!node.isCategory) {
         node.x = currentWidth / 2 + (Math.random() - 0.5) * 80;
@@ -191,7 +205,6 @@ function drawForceGraph(data, centerNodes = false) {
     });
   }
 
-  const isFirstDraw = _graphFirstDraw;
   const nameMeasure = document.createElement('canvas').getContext('2d');
   const nameWidths = new Map();
   let labelFontFamily;
@@ -402,7 +415,7 @@ function drawForceGraph(data, centerNodes = false) {
       if (activeNode && activeNode.id === nodeData.id) {
         focusNode(event, null);
       } else {
-        focusNode(event, nodeData);
+        focusNode(event, nodeData, { clickSource: "grafo" });
       }
     })
     .on("mouseover", (event, nodeData) => {
@@ -565,7 +578,9 @@ function drawForceGraph(data, centerNodes = false) {
             })
             .interrupt()
             .transition().duration(220)
-            .attr("stroke-opacity", 0);
+            .attr("stroke-opacity", (link) =>
+              !window.selectedCategoryHighlights.size && window._hasActiveMenuFilter
+                ? window._linkOpacity(link) : 0);
         }
         return;
       }
@@ -658,7 +673,8 @@ function drawForceGraph(data, centerNodes = false) {
             })
             .interrupt()
             .transition().duration(220)
-            .attr("stroke-opacity", 0);
+            .attr("stroke-opacity", (link) =>
+              window._hasActiveMenuFilter ? window._linkOpacity(link) : 0);
         }
       }
 
@@ -686,7 +702,8 @@ function drawForceGraph(data, centerNodes = false) {
             })
             .interrupt()
             .transition().duration(220)
-            .attr("stroke-opacity", 0);
+            .attr("stroke-opacity", (link) =>
+              window._hasActiveMenuFilter ? window._linkOpacity(link) : 0);
         }
       }
     });
@@ -706,13 +723,24 @@ function drawForceGraph(data, centerNodes = false) {
 
       const iconPath = CATEGORY_ICON_PATH[nodeData.id];
       if (iconPath) {
-        el.selectAll("image.node-icon-img").data([nodeData]).join("image").interrupt()
-          .attr("href", iconPath)
+        const icon = el.selectAll("image.node-icon-img").data([nodeData]).join("image").interrupt()
           .attr("class", "node-icon-img")
           .attr("width", r * 2)
           .attr("height", r * 2)
           .attr("x", -r)
           .attr("y", -r);
+        const imageElement = icon.node();
+        if (imageElement.__blackvisIconSource !== iconPath) {
+          imageElement.__blackvisIconSource = iconPath;
+          imageElement.__blackvisInitialReady = false;
+          icon.on("load.graph-ready error.graph-ready", function() {
+            markInitialIconReady(this);
+          });
+          waitForInitialIcon(imageElement);
+          icon.attr("href", iconPath);
+        } else {
+          waitForInitialIcon(imageElement);
+        }
       }
       return;
     }
@@ -739,12 +767,14 @@ function drawForceGraph(data, centerNodes = false) {
         if (isNewImage) {
           imageElement.__blackvisIconSource = svgSource;
           imageElement.__blackvisIconLoaded = false;
+          imageElement.__blackvisInitialReady = false;
           el.style("visibility", "hidden");
           icon.style("opacity", 0);
         } else if (imageElement.__blackvisIconLoaded) {
           el.style("visibility", "visible");
           icon.style("opacity", 1);
         }
+        waitForInitialIcon(imageElement);
         icon
           .on("load.technique-icon", function() {
             if (this.__blackvisIconLoaded) return;
@@ -759,12 +789,14 @@ function drawForceGraph(data, centerNodes = false) {
               .transition().duration(duration).ease(d3.easeCubicOut)
               .attr("width", r * 2).attr("height", r * 2)
               .attr("x", -r).attr("y", -r)
-              .style("opacity", 1);
+              .style("opacity", 1)
+              .on("end.graph-ready", () => markInitialIconReady(this));
           })
           .on("error.technique-icon", function() {
             shape.attr("fill", "#0d0d0d");
             el.style("visibility", "visible");
             d3.select(this).style("visibility", "hidden");
+            markInitialIconReady(this);
           });
         if (isNewImage) icon.attr("href", svgSource);
       }
@@ -806,12 +838,18 @@ function drawForceGraph(data, centerNodes = false) {
   if (isFirstDraw) {
     _graphFirstDraw = false;
     node.filter((nodeData) => nodeData.isTechnique).style("opacity", 1);
-    node.filter((nodeData) => !nodeData.isTechnique).style("opacity", 0)
+    const intro = node.filter((nodeData) => !nodeData.isTechnique).style("opacity", 0)
       .transition()
       .duration(800)
       .delay((_, index) => Math.min(index * 10, 500))
       .ease(d3.easeCubicOut)
       .style("opacity", 1);
+    window.blackvisInitialGraphReady = Promise.all([
+      Promise.all(initialIconPromises),
+      intro.end().catch(() => {})
+    ]).then(() => new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    }));
 
     node.each(function(nodeData, index) {
       if (nodeData.isTechnique) return; // As técnicas surgem quando o ícone termina de carregar.
@@ -922,7 +960,7 @@ function drawForceGraph(data, centerNodes = false) {
       nodeData._lpd = null;
       if (moved > 5) return;
       event.stopPropagation();
-      focusNode(event, nodeData);
+      focusNode(event, nodeData, { clickSource: "rotulo" });
     })
     // Hover sobre o nome: troca temporariamente a bolinha pelo ícone de nacionalidade.
     .on("mouseenter.natswap", (event, nodeData) => {

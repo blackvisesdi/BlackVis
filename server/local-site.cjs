@@ -28,7 +28,7 @@ function openBrowser(url) {
   child.unref();
 }
 
-function startSite({ root, host, port, open }) {
+function startSite({ root, host, port, open, apiBase }) {
   const clients = new Set();
   const watchers = [];
   let reloadTimer;
@@ -62,6 +62,14 @@ function startSite({ root, host, port, open }) {
       res.write(': connected\n\n');
       clients.add(res);
       req.on('close', () => clients.delete(res));
+      return;
+    }
+    if (pathname === '/__api') {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify({ base: apiBase }));
       return;
     }
     if (pathname === '/__reload.js') {

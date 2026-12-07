@@ -21,6 +21,9 @@ function setupDesignerSearch() {
     wrapper?.classList.toggle("has-search-value", Boolean(this.value.trim()));
     window.applyAllFilters();
   });
+  searchEl.addEventListener("change", () => {
+    if (searchEl.value.trim()) window.blackvisAnalytics?.trackFilter("pesquisa_nome", "utilizada");
+  });
   updateSearchLine();
   searchEl.closest(".search-wrapper")?.classList.toggle(
     "has-search-value",
